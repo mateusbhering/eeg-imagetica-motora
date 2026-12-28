@@ -29,6 +29,13 @@ RELATORIO_QUALIDADE = RAIZ_PROJETO / "reports" / "qualidade.md"
 # preprocessamento.py.
 DIRETORIO_PREPROCESSADOS = DIRETORIO_DADOS / "preprocessados"
 
+# Previsão do modelo para cada evento, gerada por modelo.py.
+DIRETORIO_PREVISOES = DIRETORIO_DADOS / "previsoes"
+
+# Resultados para leitura, versionados no Git.
+RELATORIO_RESULTADOS = RAIZ_PROJETO / "reports" / "resultados.md"
+FIGURA_RESULTADOS = RAIZ_PROJETO / "reports" / "acuracia_por_participante.png"
+
 # Participantes da base, numerados de S001 a S109.
 TOTAL_PARTICIPANTES = 109
 
@@ -108,3 +115,23 @@ AMPLITUDE_MAXIMA_UV = 1000.0
 # Escolha nossa: perto dos olhos, as piscadas fazem um canal variar até umas 4 vezes
 # mais que os outros. Só apontamos diferenças acima de 5 vezes.
 RAZAO_DESTOANTE = 5.0
+
+# --- Modelo e avaliação ---
+# Escolhas fixadas antes de ver qualquer resultado. Há uma única configuração: testar
+# várias e ficar com a melhor faria o acerto parecer maior do que é.
+
+# O CSP resume os 64 canais em 6 combinações, e o LDA separa os dois lados.
+COMPONENTES_CSP = 6
+
+# Os participantes são divididos em 5 grupos; cada grupo é testado uma vez, com o modelo
+# treinado nos outros 4.
+DIVISOES = 5
+
+# Confiança do intervalo da média entre participantes.
+CONFIANCA = 0.95
+
+# No teste individual, chance aceita de apontar por engano quem só acertou por sorte.
+SIGNIFICANCIA = 0.05
+
+# Escolha nossa: com menos participantes que isto, o resultado é chamado de preliminar.
+PARTICIPANTES_PARA_CONCLUIR = 30
