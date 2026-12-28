@@ -14,6 +14,8 @@ dados como estão; decidir se uma gravação serve ou não é papel da etapa de 
 import argparse
 import sys
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -85,21 +87,30 @@ def avisar_gravacoes_ausentes(encontrados: list[str]) -> None:
             avisar(f"{caminho} não foi encontrado")
 
 
-def ler_edf(arquivo: Path) -> tuple[dict, mne.Annotations]:
-    """Lê o cabeçalho e as anotações de um EDF, sem carregar os sinais."""
+@contextmanager
+def abrir_edf(arquivo: Path, carregar_sinal: bool = False) -> Iterator[mne.io.BaseRaw]:
+    """Abre um EDF, para uso com "with". Um arquivo incompleto gera erro."""
     with warnings.catch_warnings():
         # O MNE apenas avisa quando o arquivo está incompleto; aqui isso é um erro.
         warnings.filterwarnings("error", message="Number of records from the header")
         # Ao abrir o arquivo, o MNE recorta os eventos que passam do fim da gravação.
-        # Esse recorte não nos afeta, porque as anotações são lidas à parte, abaixo.
+        # Esse recorte não nos afeta, porque ler_edf() lê as anotações à parte.
         warnings.filterwarnings("ignore", message="(Limited|Omitted) .* annotation")
-        with mne.io.read_raw_edf(arquivo, preload=False, verbose="WARNING") as sinal:
-            cabecalho = {
-                "frequencia_hz": sinal.info["sfreq"],
-                "canais_eeg": sinal.get_channel_types().count("eeg"),
-                "amostras": sinal.n_times,
-                "duracao_s": sinal.n_times / sinal.info["sfreq"],
-            }
+        with mne.io.read_raw_edf(
+            arquivo, preload=carregar_sinal, verbose="WARNING"
+        ) as sinal:
+            yield sinal
+
+
+def ler_edf(arquivo: Path) -> tuple[dict, mne.Annotations]:
+    """Lê o cabeçalho e as anotações de um EDF, sem carregar os sinais."""
+    with abrir_edf(arquivo) as sinal:
+        cabecalho = {
+            "frequencia_hz": sinal.info["sfreq"],
+            "canais_eeg": sinal.get_channel_types().count("eeg"),
+            "amostras": sinal.n_times,
+            "duracao_s": sinal.n_times / sinal.info["sfreq"],
+        }
     # Esta função procura as anotações no arquivo inteiro, inclusive entre os sinais. Um
     # falso evento é muito improvável, e um código desconhecido gera erro mais adiante.
     return cabecalho, mne.read_annotations(arquivo)
@@ -137,32 +148,27 @@ def descrever_gravacao(caminho: str, diretorio: Path) -> tuple[dict, list[dict]]
     return chave | {"caminho": caminho} | cabecalho, eventos
 
 
-def salvar_tabelas(gravacoes: list[dict], eventos: list[dict], destino: Path) -> None:
-    """Grava as duas tabelas em uma pasta nova e só então troca a pasta inteira.
+def salvar_tabelas(tabelas: dict[str, pa.Table], destino: Path) -> None:
+    """Grava as tabelas em uma pasta nova e só então troca a pasta inteira.
 
     Assim, as tabelas em "destino" são sempre completas e da mesma execução.
     """
     destino.parent.mkdir(parents=True, exist_ok=True)
-    # Uma falha ao apagar a pasta temporária não invalida o catálogo já salvo.
+    # Uma falha ao apagar a pasta temporária não invalida as tabelas já salvas.
     with TemporaryDirectory(
-        dir=destino.parent, prefix=".catalogo-", ignore_cleanup_errors=True
+        dir=destino.parent, prefix=f".{destino.name}-", ignore_cleanup_errors=True
     ) as temporario:
         nova, antiga = Path(temporario) / "nova", Path(temporario) / "antiga"
         nova.mkdir()
-        pq.write_table(
-            pa.Table.from_pylist(gravacoes, ESQUEMA_GRAVACOES),
-            nova / "gravacoes.parquet",
-        )
-        pq.write_table(
-            pa.Table.from_pylist(eventos, ESQUEMA_EVENTOS), nova / "eventos.parquet"
-        )
+        for nome, tabela in tabelas.items():
+            pq.write_table(tabela, nova / f"{nome}.parquet")
         if destino.exists():
             # A pasta antiga é apagada junto com a temporária.
             destino.rename(antiga)
         try:
             nova.rename(destino)
         except OSError:
-            # Devolve o catálogo anterior antes que a pasta temporária seja apagada.
+            # Devolve a pasta anterior antes que a pasta temporária seja apagada.
             if antiga.exists() and not destino.exists():
                 antiga.rename(destino)
             raise
@@ -178,7 +184,11 @@ def gerar_catalogo(origem: Path, destino: Path) -> None:
         gravacao, eventos_da_gravacao = descrever_gravacao(caminho, origem)
         gravacoes.append(gravacao)
         eventos.extend(eventos_da_gravacao)
-    salvar_tabelas(gravacoes, eventos, destino)
+    tabelas = {
+        "gravacoes": pa.Table.from_pylist(gravacoes, ESQUEMA_GRAVACOES),
+        "eventos": pa.Table.from_pylist(eventos, ESQUEMA_EVENTOS),
+    }
+    salvar_tabelas(tabelas, destino)
 
     participantes = {gravacao["participante"] for gravacao in gravacoes}
     codigos = [evento["codigo"] for evento in eventos]

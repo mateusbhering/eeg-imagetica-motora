@@ -5,59 +5,9 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from edf_sintetico import EVENTOS, criar_edf
 
 from eeg_imagetica import catalogo, config
-
-EVENTOS = [(0, 4.2, "T0"), (4.2, 4.1, "T1"), (8.3, 1.7, "T2")]
-BYTES_DE_ANOTACAO = 200  # por bloco de 1 segundo
-
-
-def criar_edf(caminho, eventos=EVENTOS, frequencia=160, duracao=10):
-    """Escreve um EDF+ com dois canais zerados e as anotações pedidas.
-
-    Um EDF+ tem um cabeçalho de texto, com campos de largura fixa, seguido de blocos
-    de dados. Aqui, cada bloco dura 1 segundo e termina com um trecho de anotações.
-    """
-    canais = ["C3..", "C4..", "EDF Annotations"]
-    amostras = [frequencia, frequencia, BYTES_DE_ANOTACAO // 2]
-    geral = [
-        ("0", 8),  # versão
-        ("X X X X", 80),  # paciente
-        ("Startdate 12-AUG-2009 X X X", 80),
-        ("12.08.09", 8),
-        ("16.15.00", 8),
-        (256 * (len(canais) + 1), 8),  # tamanho do cabeçalho
-        ("EDF+C", 44),
-        (duracao, 8),  # quantidade de blocos
-        (1, 8),  # duração de cada bloco, em segundos
-        (len(canais), 4),
-    ]
-    por_canal = [
-        (canais, 16),
-        (["", "", ""], 80),  # sensor
-        (["uV", "uV", ""], 8),
-        ([-8092, -8092, -1], 8),  # mínimo físico
-        ([8092, 8092, 1], 8),  # máximo físico
-        ([-8092, -8092, -32768], 8),  # mínimo digital
-        ([8092, 8092, 32767], 8),  # máximo digital
-        (["", "", ""], 80),  # filtros
-        (amostras, 8),
-        (["", "", ""], 32),  # reservado
-    ]
-    campos = geral + [(v, largura) for vs, largura in por_canal for v in vs]
-    cabecalho = "".join(str(valor).ljust(largura) for valor, largura in campos)
-
-    blocos = b""
-    for segundo in range(duracao):
-        anotacoes = f"+{segundo}\x14\x14\x00"
-        if segundo == 0:
-            for inicio, duracao_evento, codigo in eventos:
-                anotacoes += f"+{inicio}\x15{duracao_evento}\x14{codigo}\x14\x00"
-        blocos += bytes(2 * 2 * frequencia)  # dois canais, 2 bytes por amostra
-        blocos += anotacoes.encode().ljust(BYTES_DE_ANOTACAO, b"\x00")
-
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_bytes(cabecalho.encode() + blocos)
 
 
 @pytest.fixture
