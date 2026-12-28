@@ -25,6 +25,10 @@ DIRETORIO_QUALIDADE = DIRETORIO_DADOS / "qualidade"
 # Relatório para leitura, versionado no Git.
 RELATORIO_QUALIDADE = RAIZ_PROJETO / "reports" / "qualidade.md"
 
+# Trechos de sinal filtrados, um arquivo por participante, gerados por
+# preprocessamento.py.
+DIRETORIO_PREPROCESSADOS = DIRETORIO_DADOS / "preprocessados"
+
 # Participantes da base, numerados de S001 a S109.
 TOTAL_PARTICIPANTES = 109
 
