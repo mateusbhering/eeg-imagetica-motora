@@ -13,6 +13,12 @@ RAIZ_PROJETO = Path(__file__).resolve().parents[2]
 # Os dados ficam fora do Git (veja o .gitignore).
 DIRETORIO_DADOS = RAIZ_PROJETO / "data"
 
+# Arquivos exatamente como publicados pela PhysioNet. Nenhuma etapa deve alterá-los.
+DIRETORIO_DADOS_ORIGINAIS = DIRETORIO_DADOS / "originais"
+
+# Participantes da base, numerados de S001 a S109.
+TOTAL_PARTICIPANTES = 109
+
 # Gravações em que a pessoa imagina abrir e fechar a mão esquerda ou a direita.
 GRAVACOES = ("R04", "R08", "R12")
 
