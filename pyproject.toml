@@ -7,6 +7,8 @@ name = "eeg-imagetica"
 version = "0.1.0"
 description = "Classificação de imaginação de movimento (mão esquerda ou direita) a partir de EEG."
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "matplotlib>=3.11",
     "mne>=1.13",

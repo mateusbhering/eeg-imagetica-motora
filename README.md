@@ -83,9 +83,9 @@ reports/             relatórios e figura gerados pelo código
 data/                dados baixados e gerados (fora do Git)
 ```
 
-## Créditos e licença dos dados
+## Licenças e créditos
 
-Os dados são distribuídos sob a [Open Data Commons Attribution License v1.0](https://physionet.org/content/eegmmidb/view-license/1.0.0/). Citações pedidas pela PhysioNet:
+O código está sob a [licença MIT](LICENSE). Os dados são distribuídos sob a [Open Data Commons Attribution License v1.0](https://physionet.org/content/eegmmidb/view-license/1.0.0/). Citações pedidas pela PhysioNet:
 
 - Schalk, G. (2009). EEG Motor Movement/Imagery Dataset (version 1.0.0). PhysioNet. RRID:SCR_007345. <https://doi.org/10.13026/C28G6P>
 - Schalk, G., McFarland, D. J., Hinterberger, T., Birbaumer, N., Wolpaw, J. R. (2004). BCI2000: A General-Purpose Brain-Computer Interface (BCI) System. *IEEE Transactions on Biomedical Engineering*, 51(6), 1034-1043.
