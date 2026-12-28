@@ -148,20 +148,20 @@ def descrever_gravacao(caminho: str, diretorio: Path) -> tuple[dict, list[dict]]
     return chave | {"caminho": caminho} | cabecalho, eventos
 
 
-def salvar_tabelas(tabelas: dict[str, pa.Table], destino: Path) -> None:
-    """Grava as tabelas em uma pasta nova e só então troca a pasta inteira.
+@contextmanager
+def substituir_pasta(destino: Path) -> Iterator[Path]:
+    """Entrega uma pasta nova, para uso com "with", e no fim a põe no lugar da antiga.
 
-    Assim, as tabelas em "destino" são sempre completas e da mesma execução.
+    Assim, os arquivos em "destino" são sempre completos e da mesma execução.
     """
     destino.parent.mkdir(parents=True, exist_ok=True)
-    # Uma falha ao apagar a pasta temporária não invalida as tabelas já salvas.
+    # Uma falha ao apagar a pasta temporária não invalida os arquivos já salvos.
     with TemporaryDirectory(
         dir=destino.parent, prefix=f".{destino.name}-", ignore_cleanup_errors=True
     ) as temporario:
         nova, antiga = Path(temporario) / "nova", Path(temporario) / "antiga"
         nova.mkdir()
-        for nome, tabela in tabelas.items():
-            pq.write_table(tabela, nova / f"{nome}.parquet")
+        yield nova
         if destino.exists():
             # A pasta antiga é apagada junto com a temporária.
             destino.rename(antiga)
@@ -172,6 +172,13 @@ def salvar_tabelas(tabelas: dict[str, pa.Table], destino: Path) -> None:
             if antiga.exists() and not destino.exists():
                 antiga.rename(destino)
             raise
+
+
+def salvar_tabelas(tabelas: dict[str, pa.Table], destino: Path) -> None:
+    """Grava as tabelas em Parquet, trocando a pasta inteira de uma vez."""
+    with substituir_pasta(destino) as nova:
+        for nome, tabela in tabelas.items():
+            pq.write_table(tabela, nova / f"{nome}.parquet")
 
 
 def gerar_catalogo(origem: Path, destino: Path) -> None:

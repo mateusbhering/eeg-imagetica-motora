@@ -284,8 +284,8 @@ def conferir_catalogo(descricoes: list[tuple[dict, list[dict]]]) -> None:
         )
 
 
-def avaliar_qualidade() -> None:
-    """Avalia uma gravação por vez, salva os resultados e mostra um resumo."""
+def avaliar_gravacoes() -> tuple[list[dict], list[dict]]:
+    """Avalia uma gravação por vez; devolve todos os problemas e decisões."""
     origem = config.DIRETORIO_DADOS_ORIGINAIS
     descricoes = [descrever_gravacao(c, origem) for c in encontrar_arquivos(origem)]
     conferir_catalogo(descricoes)
@@ -295,12 +295,20 @@ def avaliar_qualidade() -> None:
         encontrados, decisao = avaliar_gravacao(gravacao, eventos, origem)
         problemas.extend(encontrados)
         decisoes.append(decisao)
+    return problemas, decisoes
 
-    tabelas = {
+
+def montar_tabelas(problemas: list[dict], decisoes: list[dict]) -> dict[str, pa.Table]:
+    return {
         "problemas": pa.Table.from_pylist(problemas, ESQUEMA_PROBLEMAS),
         "decisoes": pa.Table.from_pylist(decisoes, ESQUEMA_DECISOES),
     }
-    salvar_tabelas(tabelas, config.DIRETORIO_QUALIDADE)
+
+
+def avaliar_qualidade() -> None:
+    """Avalia as gravações, salva os resultados e mostra um resumo."""
+    problemas, decisoes = avaliar_gravacoes()
+    salvar_tabelas(montar_tabelas(problemas, decisoes), config.DIRETORIO_QUALIDADE)
     try:
         salvar_relatorio(problemas, decisoes, config.RELATORIO_QUALIDADE)
     except OSError as erro:

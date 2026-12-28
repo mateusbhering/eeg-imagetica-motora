@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 import pytest
-from edf_sintetico import criar_edf
+from edf_sintetico import criar_edf, criar_eventos
 
 from eeg_imagetica import catalogo, config, qualidade
 
@@ -19,20 +19,6 @@ DURACAO = 125
 AMOSTRAS = FREQUENCIA * DURACAO  # 20.000
 
 AVISO, DESCARTA, EXCLUI = qualidade.AVISO, qualidade.DESCARTA, qualidade.EXCLUI
-
-
-def criar_eventos():
-    """Alterna 15 repousos com 15 eventos de imaginação, como nas gravações reais.
-
-    O evento de ordem 2 (direita) vai de 4,2 a 8,3 s, com janela de 4,7 a 7,7 s. O de
-    ordem 4 (esquerda) vai de 12,5 a 16,6 s, com janela de 13 a 16 s.
-    """
-    eventos = []
-    for i in range(15):
-        inicio = i * 8.3
-        eventos.append([round(inicio, 1), 4.2, "T0"])
-        eventos.append([round(inicio + 4.2, 1), 4.1, "T1" if i % 2 else "T2"])
-    return eventos
 
 
 def criar_sinal():
