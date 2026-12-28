@@ -12,6 +12,7 @@ dados como estão; decidir se uma gravação serve ou não é papel da etapa de 
 """
 
 import argparse
+import os
 import sys
 import warnings
 from collections.abc import Iterator
@@ -172,6 +173,18 @@ def substituir_pasta(destino: Path) -> Iterator[Path]:
             if antiga.exists() and not destino.exists():
                 antiga.rename(destino)
             raise
+
+
+@contextmanager
+def substituir_arquivo(destino: Path) -> Iterator[Path]:
+    """Entrega um caminho temporário e, no fim, o põe no lugar do arquivo antigo."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    parcial = destino.with_name(f".{destino.name}.{os.getpid()}.parcial")
+    try:
+        yield parcial
+        parcial.replace(destino)
+    finally:
+        parcial.unlink(missing_ok=True)
 
 
 def salvar_tabelas(tabelas: dict[str, pa.Table], destino: Path) -> None:

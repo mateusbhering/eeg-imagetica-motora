@@ -1,11 +1,11 @@
 """Monta o relatório de qualidade em Markdown. É usado por qualidade.py."""
 # ruff: noqa: E501 (as linhas longas são parágrafos do relatório)
 
-import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from eeg_imagetica import config
+from eeg_imagetica.catalogo import substituir_arquivo
 
 # Nome e unidade de cada tipo de problema.
 TIPOS = {
@@ -159,11 +159,6 @@ def montar_relatorio(problemas: list[dict], decisoes: list[dict]) -> str:
 def salvar_relatorio(
     problemas: list[dict], decisoes: list[dict], destino: Path
 ) -> None:
-    """Grava em um arquivo temporário e só então substitui o relatório anterior."""
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    parcial = destino.with_name(f".{destino.name}.{os.getpid()}.parcial")
-    try:
+    """Substitui o relatório anterior só depois de gravar o novo por inteiro."""
+    with substituir_arquivo(destino) as parcial:
         parcial.write_text(montar_relatorio(problemas, decisoes), encoding="utf-8")
-        parcial.replace(destino)
-    finally:
-        parcial.unlink(missing_ok=True)
