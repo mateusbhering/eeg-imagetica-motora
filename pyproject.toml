@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eeg-imagetica"
+version = "0.1.0"
+description = "Classificação de imaginação de movimento (mão esquerda ou direita) a partir de EEG."
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.11",
+    "mne>=1.13",
+    "pandas>=3.1",
+    "pyarrow>=27.0",
+    "scikit-learn>=1.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eeg_imagetica"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# E/W: estilo; F: erros comuns; I: ordem dos imports; UP: sintaxe atual; B: armadilhas.
+select = ["E", "W", "F", "I", "UP", "B"]

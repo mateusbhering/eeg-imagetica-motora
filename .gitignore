@@ -1,0 +1,24 @@
+# Ambiente virtual
+.venv/
+
+# Dados baixados e gerados (podem ser recriados pelo código)
+/data/
+*.edf
+*.parquet
+
+# Caches e arquivos gerados pelo Python e pelas ferramentas
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Segredos e configurações locais
+.env
+.env.*
+
+# macOS
+.DS_Store
