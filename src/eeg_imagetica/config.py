@@ -16,6 +16,9 @@ DIRETORIO_DADOS = RAIZ_PROJETO / "data"
 # Arquivos exatamente como publicados pela PhysioNet. Nenhuma etapa deve alterá-los.
 DIRETORIO_DADOS_ORIGINAIS = DIRETORIO_DADOS / "originais"
 
+# Tabelas que descrevem as gravações e os eventos, geradas por catalogo.py.
+DIRETORIO_CATALOGO = DIRETORIO_DADOS / "catalogo"
+
 # Participantes da base, numerados de S001 a S109.
 TOTAL_PARTICIPANTES = 109
 
