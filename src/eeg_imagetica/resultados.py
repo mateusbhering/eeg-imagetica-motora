@@ -164,6 +164,7 @@ O modelo previu "{esquerda}" em {pct(confusao[:, 0].sum() / confusao.sum())} dos
 ## Limitações
 
 - Os treinos das divisões têm pessoas em comum, então os acertos não são totalmente independentes, e o intervalo é aproximado.
+- O acerto pode não vir só da imaginação do movimento. O alvo aparece à esquerda ou à direita da tela, então olhos, músculos ou a resposta visual podem contribuir. Isso não foi testado.
 - Um acerto acima do acaso não quer dizer que o modelo sirva para uso prático.
 - O resultado vale para as condições desta base e pode não se repetir em outras.
 
